@@ -165,9 +165,9 @@ export const ContactTicketButton = styled(LayoutLink)`
   color: var(--layout-fg);
   background: transparent;
   font-family: var(--font-montserrat), Montserrat, sans-serif;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 28px;
+  line-height: 24px;
   white-space: nowrap;
   transition: var(--layout-transition);
 

@@ -1,9 +1,8 @@
-import React from 'react'
 import type { MouseEvent } from 'react'
 import { MailIcon } from '../shared/icons'
 import { ContactTicketButton } from './index.style'
-import messages from './messages/en'
-import { contactTicketLink } from './navigation'
+import { supportMail } from './navigation'
+import { H6 } from '@/components/styles/heading'
 
 export default function ContactButton() {
   const handleMouseMove = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -28,13 +27,13 @@ export default function ContactButton() {
 
   return (
     <ContactTicketButton
-      href={contactTicketLink}
+      href={supportMail}
       target="_blank"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
       <MailIcon />
-      {messages.raiseTicket}
+      <p className={H6}>Email support@keyst.one</p>
     </ContactTicketButton>
   )
 }

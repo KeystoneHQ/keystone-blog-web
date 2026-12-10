@@ -238,3 +238,5 @@ export const footerUtilityLinks = {
 
 export const contactTicketLink =
   'https://keystonewallet.atlassian.net/servicedesk/customer/portal/1'
+
+export const supportMail = 'mailto:support@keyst.one'
