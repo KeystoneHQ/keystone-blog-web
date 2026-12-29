@@ -65,6 +65,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
+    "keystone-web-common",
     "node_modules"
   ]
 }

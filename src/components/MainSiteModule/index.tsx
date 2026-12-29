@@ -8,7 +8,7 @@ import {
   Title,
 } from './index.style'
 import Image from 'next/image'
-import ArrowRight from '../ArrowRight'
+import ArrowRight from '@keystone/web-common/components/icons/ArrowRight'
 import {
   DISCORD,
   MAIN_SITE,

@@ -1,8 +1,10 @@
+@layer reset, blog-base, ks-common;
+@import 'reseter.css';
+
 :root {
   --banner-bg-color: #111214;
   --label-color: #bcc0cc;
   --title-color: #f5f8ff;
-  --link-color: #1f5aff;
   --quote-bg-color: #f7f9fc;
   --quote-border-color: #3d71ff;
   --button-border-color: #1d56f5;
@@ -23,8 +25,6 @@
   --notification-bg-color: #1F2124;
   --notification-border-color: #2F3033;
   --transition: all 0.25s ease-in-out;
-
-
 }
 
 body {
@@ -51,15 +51,14 @@ a {
   text-decoration: none;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+main {
+  --link-color: #1f5aff;
+}
+
+:where(main) :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--font-neue-kaine);
 }
 
-ul li {
+:where(main) ul li {
   margin: 16px 0;
 }

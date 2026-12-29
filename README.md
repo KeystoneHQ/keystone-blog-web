@@ -13,9 +13,11 @@ Use Node.js `26.13.0` (the minimum supported version is also enforced by
 nvm use
 ```
 
-Then install dependencies and start the development server:
+Initialize the private shared repository (requires GitHub SSH access to
+`KeystoneHQ/keystone-web-common`), then install and run from the blog root:
 
 ```bash
+git submodule update --init --recursive
 pnpm install
 pnpm dev
 ```
@@ -28,10 +30,28 @@ Useful verification commands:
 ```bash
 pnpm test
 pnpm lint
+pnpm check:common
 pnpm exec tsc --noEmit
 pnpm build
 pnpm audit --prod
 ```
+
+## Shared workspace
+
+The blog links `@keystone/web-common` from the `keystone-web-common/`
+submodule. On a branch with an upstream, use `npm run pull` to fast-forward
+the blog and check out its pinned common commit. After switching blog branches,
+run `git submodule update --init --recursive`. Run `pnpm install` when
+dependencies change. CI needs the pinned submodule before frozen installation.
+
+Use `npm run common:dev` or `npm run common:master` only to update the
+shared version deliberately. Push shared changes first, then review the
+submodule reference and lockfile together in the blog. The shared package accepts the blog's exact
+React and React DOM versions as peers. The workspace override keeps react-intl
+on the blog's React types. Review it when upgrading React.
+
+`pnpm check:common` runs the shared lint, type checks and Node tests separately
+from the blog checks. Vite is used by the shared tests. Next.js builds the blog.
 
 ## Content directories
 

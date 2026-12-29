@@ -1,7 +1,7 @@
-const CDN_DOMAIN = process.env.NEXT_PUBLIC_CDN_DOMAIN || 'keyst.one'
-
-export const MAIN_SITE = `https://${CDN_DOMAIN}`;
-export const SHOP_SITE = `https://shop.${CDN_DOMAIN}`;
+// Navigation stays on the public sites even when assets use a separate CDN.
+export const MAIN_SITE = 'https://keyst.one';
+export const NEXUS_APP = `${MAIN_SITE}/nexus`;
+export const SHOP_SITE = 'https://shop.keyst.one';
 export const TWITTER = 'https://twitter.com/KeystoneWallet';
 export const DISCORD = 'https://keyst.one/discord';
 export const TELEGRAM = 'https://t.me/KeystoneWallet';

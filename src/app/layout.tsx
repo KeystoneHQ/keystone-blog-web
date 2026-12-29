@@ -1,8 +1,7 @@
 import React from 'react'
-import 'reseter.css'
-import { GoogleAnalytics } from '@next/third-parties/google'
 import '../styles/global.css'
 import '../styles/fonts.css'
+import '@/components/Layout/layout.css'
 import { mont_serrat, open_sans } from '../styles/font'
 import Layout from '@/components/Layout'
 import StyledComponentsRegistry from '@/lib/styled'
@@ -24,7 +23,6 @@ export default function RootLayout({
         <StyledComponentsRegistry>
           <Layout>{children}</Layout>
         </StyledComponentsRegistry>
-        <GoogleAnalytics gaId="G-WCBLWW84S2" />
       </body>
     </html>
   )

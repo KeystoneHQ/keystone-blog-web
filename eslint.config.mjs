@@ -42,6 +42,7 @@ export default defineConfig([
     },
   },
   globalIgnores([
+    'keystone-web-common/**',
     '.next/**',
     'out/**',
     'build/**',

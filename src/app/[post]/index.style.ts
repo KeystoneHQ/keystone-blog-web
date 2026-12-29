@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components'
+import Popover from '@keystone/web-common/components/Popover'
 import { DEVICE_QUERY_MOBILE } from '@/styles/breakpoints'
 import Link from 'next/link'
 
@@ -155,6 +156,21 @@ export const BackToHome = styled(Link)`
     font-style: Bold;
     font-size: 14px;
     line-height: 20px;
+  }
+`
+
+export const SharePopover = styled(Popover)`
+  .mobile-share {
+    top: 0;
+    right: -10px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 32px;
+  }
+
+  .mobile-share[inert] {
+    visibility: hidden;
+    transition: none;
   }
 `
 

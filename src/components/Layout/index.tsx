@@ -1,19 +1,12 @@
-import React, { ReactNode } from 'react'
-import { GoogleTagManager } from '@next/third-parties/google'
-import Header from './Header'
+import type { ReactNode } from 'react'
+import BlogLayout from './BlogLayout'
 import Footer from './Footer'
 
-interface LayoutProps {
-  children: ReactNode
-}
-
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <Header />
+    <BlogLayout>
       <main>{children}</main>
       <Footer />
-      <GoogleTagManager gtmId="G-WCBLWW84S2" />
-    </>
+    </BlogLayout>
   )
 }

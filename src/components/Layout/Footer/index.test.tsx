@@ -1,101 +1,53 @@
-import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { IntlProvider } from 'react-intl'
 import Footer from '.'
-import { footerGroups, paymentMethods, socialLinks } from './navigation'
+import { messages } from '../messages'
 
-describe('Footer', () => {
-  it('renders the current main-site brand and contact information', () => {
-    render(<Footer />)
+function renderFooter() {
+  return render(
+    <IntlProvider locale="en" messages={messages}>
+      <Footer />
+    </IntlProvider>
+  )
+}
 
-    expect(screen.getByText(/The Only Hardware Wallet/).textContent).toContain(
-      'You\'ll Ever Need.'
+describe('Blog Footer', () => {
+  it('keeps Blog in the current tab and uses the shared navigation', () => {
+    renderFooter()
+    const blog = screen.getByText('Blog').closest('a')
+    expect(blog?.getAttribute('href')).toBe('/')
+    expect(blog?.target).not.toBe('_blank')
+    expect(screen.queryByText('Roadmap')).toBeNull()
+    expect(screen.getByText('Cookie Policy').closest('a')?.href).toBe(
+      'https://keyst.one/cookie-policy'
     )
-    expect(screen.getByText('Support email')).toBeTruthy()
-    expect(
-      screen
-        .getByRole('link', { name: 'support@keyst.one' })
-        .getAttribute('href')
-    ).toBe('mailto:support@keyst.one')
-    expect(screen.getByText(/19H MAXGRAND PLAZA/).textContent).toContain(
-      'Hong Kong'
+    expect(screen.getByText(/Order Impact Check/i).closest('a')?.href).toBe(
+      'https://keyst.one/order-impact-check'
     )
-    expect(screen.getByText('Payment methods')).toBeTruthy()
-    expect(screen.getAllByTestId('payment-method')).toHaveLength(
-      paymentMethods.length
+    expect(screen.getByText('About Us').closest('a')?.href).toBe(
+      'https://keyst.one/about-us'
     )
-    expect(
-      screen.getByRole('link', { name: 'Raise a Ticket' }).getAttribute('href')
-    ).toBe('https://keystonewallet.atlassian.net/servicedesk/customer/portal/1')
-    expect(screen.queryByText('Contact us')).toBeNull()
   })
 
-  it('uses the latest main-site navigation content and responsive order', () => {
-    render(<Footer />)
-
-    expect(footerGroups.map((group) => group.id)).toEqual([
-      'keystone',
-      'legal',
-      'partnership',
-    ])
-    expect(screen.getByText('Legal')).toBeTruthy()
+  it('renders the common contact, payment, social and copyright content', () => {
+    renderFooter()
+    expect(screen.getByText('support@keyst.one').closest('a')?.href).toBe(
+      'mailto:support@keyst.one'
+    )
+    expect(screen.getByAltText('paypal')).toBeTruthy()
+    expect(screen.getByTitle('Telegram').getAttribute('href')).toBe(
+      'https://t.me/KeystoneWallet'
+    )
     expect(
-      screen.getByRole('link', { name: 'About Us' }).getAttribute('href')
-    ).toBe('https://keyst.one/about-us')
-    expect(
-      screen.getByRole('link', { name: 'Nexus App' }).getAttribute('href')
-    ).toBe('https://keyst.one/nexus')
-    expect(
-      screen.getByRole('link', { name: 'Supported Coins' }).getAttribute('href')
-    ).toBe('https://keyst.one/supported-crypto-assets/')
-    expect(
-      screen.getByRole('link', { name: 'Zcash Ecosystem' }).getAttribute('href')
-    ).toBe('https://keyst.one/zcash')
-    expect(
-      screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')
-    ).toBe('https://keyst.one/privacy-policy')
-
-    const groups = screen.getAllByTestId('footer-group')
-    expect(
-      groups.map((group) => group.getAttribute('data-mobile-order'))
-    ).toEqual(['1', '3', '2'])
-  })
-
-  it('renders the current social links and the current year', () => {
-    render(<Footer />)
-
-    expect(socialLinks.map((item) => item.id)).toEqual([
-      'discord',
-      'x',
-      'youtube',
-      'telegram',
-      'reddit',
-      'warpcast',
-      'primal',
-      'facebook',
-    ])
-    expect(
-      screen.getByRole('link', { name: 'Discord' }).getAttribute('href')
-    ).toBe('https://keyst.one/discord')
-    expect(screen.queryByRole('link', { name: 'Jike' })).toBeNull()
-    expect(
-      screen.getByText(
-        `Keystone © All rights reserved 2018 - ${new Date().getFullYear()}`
-      )
+      screen.getByText(new RegExp(String(new Date().getFullYear())))
     ).toBeTruthy()
   })
 
-  it('scrolls to the top without rendering the discount modal', () => {
-    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation()
-    render(<Footer />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Back to top' }))
-
-    expect(scrollTo).toHaveBeenCalledWith({
-      top: 0,
-      left: 0,
-      behavior: 'smooth',
-    })
-    expect(screen.queryByText(/discount/i)).toBeNull()
-    scrollTo.mockRestore()
+  it('scrolls to the top', () => {
+    const scroll = jest.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    renderFooter()
+    fireEvent.click(screen.getByRole('button', { name: 'Scroll to top' }))
+    expect(scroll).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'smooth' })
+    scroll.mockRestore()
   })
 })

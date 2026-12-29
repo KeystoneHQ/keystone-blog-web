@@ -2,9 +2,8 @@
 
 import React, { useState } from 'react'
 import Media from '@/components/Media'
-import Popover from '@/components/Popover'
 import { BLOG_HOME_PAGE } from '@/constants/links'
-import { Share, ShareMediaContainer } from './index.style'
+import { Share, ShareMediaContainer, SharePopover } from './index.style'
 import Notification from '@/components/Notification'
 import useIsMobile from '@/hooks/useMobile'
 import type { BlogPost } from '@/types/blog'
@@ -40,8 +39,8 @@ export default function ShareMedia({ post }: { post: BlogPost }) {
   }
   return (
     <>
-      <Popover
-        placement="mobileShare"
+      <SharePopover
+        popoverClassName="mobile-share"
         transition="slide bottom-10"
         trigger="click"
         content={
@@ -71,7 +70,7 @@ export default function ShareMedia({ post }: { post: BlogPost }) {
             />
           </picture>
         </Share>
-      </Popover>
+      </SharePopover>
       {isShowNotification && (
         <Notification
           onClose={() => setIsShowNotification(false)}
