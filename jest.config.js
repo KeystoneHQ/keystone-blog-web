@@ -7,6 +7,7 @@ const createJestConfig = nextJest({
 })
 
 const config = {
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/keystone-web-common/'],
   coverageProvider: 'v8',
   testEnvironment: 'jsdom',
   moduleNameMapper: {

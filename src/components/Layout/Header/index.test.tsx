@@ -1,212 +1,174 @@
-import React from 'react'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { IntlProvider } from 'react-intl'
 import Header from '.'
-import FeatureMenu from './FeatureMenu'
-import LearnMenu from './LearnMenu'
-import PartnershipMenu from './PartnershipMenu'
+import { messages } from '../messages'
 
 jest.mock('next/navigation', () => ({
   usePathname: () => '/',
 }))
 
-describe('Header', () => {
-  it('uses absolute URLs for the main site and shop', () => {
-    render(<Header />)
+function menu(routeKey = '') {
+  return (
+    <IntlProvider locale="en" messages={messages}>
+      <Header routeKey={routeKey} />
+    </IntlProvider>
+  )
+}
 
+describe('Blog Header', () => {
+  const desktop = window.innerWidth
+  beforeAll(() => {
+    window.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  })
+  afterEach(() => {
+    window.innerWidth = desktop
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('keeps the logo, shop and feature links off the blog origin', () => {
+    const { container } = render(menu())
     expect(
-      screen.getByRole('link', { name: 'Keystone home' }).getAttribute('href')
+      screen.getByAltText('Keystone').closest('a')?.getAttribute('href')
     ).toBe('https://keyst.one')
-    const buyLink = screen.getByRole('link', { name: 'BUY' })
-    expect(buyLink.getAttribute('href')).toBe('https://shop.keyst.one/collections')
-
-    jest.spyOn(buyLink, 'getBoundingClientRect').mockReturnValue({
-      x: 10,
-      y: 5,
-      left: 10,
-      top: 5,
-      width: 100,
-      height: 32,
-      right: 110,
-      bottom: 37,
-      toJSON: () => ({}),
-    })
-    fireEvent.mouseMove(buyLink, { clientX: 35, clientY: 17 })
-
-    expect(buyLink.style.getPropertyValue('--buy-glow-x')).toBe('25px')
-    expect(buyLink.style.getPropertyValue('--buy-glow-y')).toBe('12px')
-  })
-
-  it('exposes and opens the Products menu', () => {
-    render(<Header />)
-
-    const button = screen.getByRole('button', { name: 'Products' })
-    expect(button.getAttribute('aria-expanded')).toBe('false')
-
-    fireEvent.click(button)
-
-    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('BUY').closest('a')?.getAttribute('href')).toBe(
+      'https://shop.keyst.one/collections'
+    )
     expect(
-      screen.getByRole('link', { name: 'Keystone 3 Pro' }).getAttribute('href')
-    ).toBe('https://shop.keyst.one/products/keystone-3-pro')
-  })
-
-  it('renders product badges and updates the animated preview on hover', () => {
-    render(<Header />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Products' }))
-
-    const productLink = screen.getByRole('link', { name: 'Keystone 3 Pro' })
-    expect(within(productLink).getByText('Hot')).toBeTruthy()
-    expect(productLink.querySelector('svg')).toBeTruthy()
+      screen.getByText('Firmware').closest('a')?.getAttribute('href')
+    ).toBe('https://keyst.one/firmware')
     expect(
-      screen.getByTestId('product-preview').getAttribute('data-product-id')
-    ).toBe('keystone-3-pro')
+      container.querySelectorAll(
+        '[data-panel="products"] a[href*="/products/"]'
+      )
+    ).toHaveLength(10)
+  })
 
-    fireEvent.mouseEnter(
-      screen.getByRole('link', { name: 'Keystone 3 Pro Customization' })
-    )
+  it('keeps main site navigation in this tab and external resources in new tabs', () => {
+    const { container } = render(menu())
+    for (const path of [
+      'firmware',
+      'btc-only',
+      'open-source',
+      'authentication',
+      'metamask',
+      'okx',
+      'zcash',
+    ]) {
+      const link = container.querySelector<HTMLAnchorElement>(
+        `a[href="https://keyst.one/${path}"]`
+      )
+      expect(link?.target).toBe('_self')
+    }
+    for (const origin of [
+      'https://guide.keyst.one/',
+      'https://docs.google.com/',
+    ]) {
+      const link = container.querySelector<HTMLAnchorElement>(
+        `a[href^="${origin}"]`
+      )
+      expect(link?.target).toBe('_blank')
+      expect(link?.rel).toBe('noopener noreferrer')
+    }
+  })
 
+  it('opens all partnership editions on the same product page as the website', () => {
+    render(menu())
+    for (const label of [
+      'Keystone 3 Pro <> Solflare',
+      'Keystone 3 Pro <> OKX',
+      'Keystone 3 Pro <> Safe',
+      'More',
+    ]) {
+      const link = screen.getByText(label).closest('a')
+      expect(link?.getAttribute('href')).toBe(
+        'https://shop.keyst.one/products/keystone-3-pro-co-branded-version'
+      )
+      expect(link?.target).not.toBe('_blank')
+    }
+  })
+
+  it('renders only English menus, without language controls or promotions', () => {
+    const { container } = render(menu())
     expect(
-      screen.getByTestId('product-preview').getAttribute('data-product-id')
-    ).toBe('nft-customization')
-  })
-
-  it('renders the full-resolution feature image and feature arrows', () => {
-    render(<FeatureMenu />)
-
-    const supportedWallets = screen.getByRole('link', {
-      name: /Supported Wallets & Coins/,
-    })
-    const image = supportedWallets.querySelector('img')
-
-    expect(image?.getAttribute('width')).toBe('760')
-    expect(image?.getAttribute('height')).toBe('416')
-    expect(supportedWallets.querySelector('svg')).toBeTruthy()
-    expect(
-      screen.getByRole('link', { name: 'Firmware' }).querySelector('svg')
-    ).toBeTruthy()
-  })
-
-  it('renders the Learn resources and basic information with link arrows', () => {
-    const { container } = render(<LearnMenu />)
-
-    const getStarted = screen.getByRole('link', { name: 'Get started' })
-    const basicInformation = screen.getByRole('heading', {
-      name: 'Basic Information',
-    })
-    const blog = container.querySelector('a[href="/"]')
-    const article = screen.getByRole('link', {
-      name: 'What is a Crypto Wallet',
-    })
-    const blogPromo = screen.getByRole('link', {
-      name: /Blog Just got your Keystone/,
-    })
-
-    expect(getStarted.querySelector('img')).toBeTruthy()
-    expect(getStarted.querySelector('svg')).toBeTruthy()
-    expect(basicInformation).toBeTruthy()
-    expect(blog?.textContent).toContain('Blog')
-    expect(blogPromo.getAttribute('href')).toBe('/')
-    expect(blogPromo.parentElement?.querySelector('img')).toBeTruthy()
-    expect(blogPromo.querySelector('svg')).toBeTruthy()
-    expect(blogPromo.textContent).toContain('Setup your device')
-    expect(article.querySelector('svg')).toBeTruthy()
-  })
-
-  it('renders the complete partnership menu with link arrows', () => {
-    render(<PartnershipMenu />)
-
-    const affiliate = screen.getByRole('link', { name: /Affiliate Program/ })
-    const zcash = screen.getByRole('link', { name: /Zcash/ })
-    const more = screen.getByRole('link', { name: 'More' })
-
-    expect(affiliate.getAttribute('href')).toBe('https://keyst.one/affiliates')
-    expect(affiliate.querySelector('img')).toBeTruthy()
-    expect(affiliate.querySelector('svg')).toBeTruthy()
-    expect(zcash.getAttribute('href')).toBe('https://keyst.one/zcash')
-    expect(zcash.querySelector('img')).toBeTruthy()
-    expect(zcash.querySelector('svg')).toBeTruthy()
-    expect(more.getAttribute('href')).toBe(
-      'https://shop.keyst.one/products/keystone-3-pro-co-branded-version'
-    )
-    expect(more.querySelector('svg')).toBeTruthy()
-  })
-
-  it('uses the main-site drill-down flow for mobile navigation', () => {
-    render(<Header />)
-
-    const openButton = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Open menu"]'
-    )
-    expect(openButton).toBeTruthy()
-    fireEvent.click(openButton as HTMLButtonElement)
-    expect(document.body.style.overflow).toBe('hidden')
-
-    const panel = document.getElementById('mobile-navigation')
-    expect(panel).toBeTruthy()
-
-    const primaryList = panel?.querySelector('ul')
-    const primaryLabels = Array.from(primaryList?.children ?? []).map(
-      (item) => item.firstElementChild?.textContent
-    )
-
-    expect(primaryLabels).toEqual([
-      'Products',
-      'App',
-      'Coins & Features',
-      'Learn',
-      'Partnerships',
-    ])
-
-    fireEvent.click(
-      within(panel as HTMLElement).getByRole('button', { name: 'Learn' })
-    )
-
-    expect(screen.getByTestId('mobile-section-title').textContent).toBe('Learn')
-    const backButton = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Back to mobile menu"]'
-    )
-    expect(backButton).toBeTruthy()
-    expect(
-      within(panel as HTMLElement).queryByRole('button', { name: 'Products' })
+      container.querySelector('[data-panel="language"], [data-activity-banner]')
     ).toBeNull()
-
-    fireEvent.click(backButton as HTMLButtonElement)
-    expect(
-      within(panel as HTMLElement).getByRole('button', { name: 'Products' })
-    ).toBeTruthy()
-
-    const closeButton = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Close menu"]'
+    expect(screen.queryByText('English')).toBeNull()
+    expect(screen.queryByText('简体中文')).toBeNull()
+    expect(screen.getByText('Blog').closest('a')?.getAttribute('href')).toBe(
+      '/'
     )
-    fireEvent.click(closeButton as HTMLButtonElement)
-    expect(document.getElementById('mobile-navigation')).toBeNull()
-    expect(document.body.style.overflow).toBe('')
+    expect(
+      screen.getByText('Why Air-Gapped').closest('a')?.getAttribute('href')
+    ).toBe('/what-is-air-gapped-crypto-wallet-why-air-gapped')
+    expect(screen.getByText('Tutorials').closest('a')?.href).toBe(
+      'https://guide.keyst.one/'
+    )
   })
 
-  it('closes the mobile menu after navigating from the Learn submenu', () => {
-    render(<Header />)
+  it('opens the products panel from the keyboard and closes on Escape', () => {
+    render(menu())
+    const products = screen.getByRole('button', { name: /^Products/ })
+    fireEvent.keyDown(products, { key: 'Enter' })
+    expect(products.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.keyDown(products, { key: 'Escape' })
+    expect(products.getAttribute('aria-expanded')).toBe('false')
+  })
 
-    fireEvent.click(
-      document.querySelector<HTMLButtonElement>(
-        'button[aria-label="Open menu"]'
-      ) as HTMLButtonElement
-    )
+  it('closes the mobile menu when Blog already points to the current page', () => {
+    window.innerWidth = 390
+    render(menu())
+    const toggle = screen.getByRole('button', { name: 'Menu' })
+    fireEvent.click(toggle)
+    fireEvent.click(screen.getByRole('button', { name: /^Learn/ }))
+    fireEvent.click(screen.getByText('Blog'))
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  })
 
-    const panel = document.getElementById('mobile-navigation') as HTMLElement
-    fireEvent.click(within(panel).getByRole('button', { name: 'Learn' }))
+  it.each([390, 1440])(
+    'closes Learn when removing the current article hash at %ipx',
+    (width) => {
+      window.innerWidth = width
+      window.history.replaceState(
+        null,
+        '',
+        '/what-is-air-gapped-crypto-wallet-why-air-gapped#key-takeaways'
+      )
+      render(menu())
+      if (width === 390) {
+        fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+        expect(document.body.classList.contains('menu-header-mobile')).toBe(
+          true
+        )
+      }
+      const learn = screen.getByRole('button', { name: /^Learn/ })
+      fireEvent.click(learn)
+      const article = screen.getByText('Why Air-Gapped').closest('a')!
+      article.addEventListener('click', (event) => event.preventDefault())
+      fireEvent.click(article)
+      expect(learn.getAttribute('aria-expanded')).toBe('false')
+      expect(document.body.classList.contains('menu-header-mobile')).toBe(false)
+    }
+  )
 
-    const learnPanel = document.getElementById(
-      'mobile-navigation'
-    ) as HTMLElement
-    const blogLink = learnPanel.querySelector<HTMLAnchorElement>(
-      'li a[href="/"]'
-    )
-
-    expect(blogLink).toBeTruthy()
-    fireEvent.click(blogLink as HTMLAnchorElement)
-
-    expect(document.getElementById('mobile-navigation')).toBeNull()
-    expect(document.body.style.overflow).toBe('')
+  it('supports mobile drill-down, back and route changes without language options', () => {
+    window.innerWidth = 390
+    const { container, rerender } = render(menu())
+    const toggle = screen.getByRole('button', { name: 'Menu' })
+    fireEvent.click(toggle)
+    expect(document.body.classList.contains('menu-header-mobile')).toBe(true)
+    expect(container.querySelector('[data-submenu="language"]')).toBeNull()
+    const learn = screen.getByRole('button', { name: /^Learn/ })
+    fireEvent.click(learn)
+    expect(learn.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }))
+    expect(learn.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(learn)
+    rerender(menu('page=2'))
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.body.classList.contains('menu-header-mobile')).toBe(false)
   })
 })

@@ -1,0 +1,4 @@
+[submodule "keystone-web-common"]
+	path = keystone-web-common
+	url = git@github.com:KeystoneHQ/keystone-web-common.git
+	branch = dev

@@ -5,19 +5,28 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "pull": "git pull --ff-only && git submodule update --init --recursive",
+    "common:dev": "sh scripts/update-common.sh dev",
+    "common:master": "sh scripts/update-common.sh master",
+    "lint:common": "eslint --config keystone-web-common/eslint.config.mjs keystone-web-common/src keystone-web-common/tests",
+    "typecheck:common": "tsc -p keystone-web-common/tsconfig.json --noEmit",
+    "test:common": "node --import tsx --test keystone-web-common/tests/*.test.ts",
+    "check:common": "pnpm lint:common && pnpm typecheck:common && pnpm test:common"
   },
   "engines": {
     "node": ">=26.13.0 <27"
   },
   "packageManager": "pnpm@12.21.0",
   "dependencies": {
-    "@next/third-parties": "16.4.6",
+    "@keystone/web-common": "workspace:*",
+    "framer-motion": "15.0.1",
     "marked": "18.2.0",
     "marked-alert": "2.1.2",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-intl": "6.8.3",
     "react-share": "6.1.0",
     "reading-time": "1.5.0",
     "reseter.css": "3.0.1",
@@ -30,12 +39,15 @@
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@typescript-eslint/parser": "8.72.2",
     "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "10.1.8",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "prettier": "3.10.1",
-    "typescript": "6.0.3"
+    "tsx": "4.19.4",
+    "typescript": "6.0.3",
+    "vite": "8.0.3"
   }
 }
