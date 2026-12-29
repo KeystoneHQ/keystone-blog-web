@@ -1,0 +1,61 @@
+@layer blog-base {
+  :is(.page-header, .page-footer) {
+    --font-open: var(--font-open-sans);
+    --height-header: 64px;
+    --transition-duration: 0.25s;
+    --color-bd-primary: #3d71ff;
+    --color-bd-pink: #e0516e;
+    --color-bd-pink-trans: rgba(224, 81, 110, 0.24);
+    --color-bd-contiguous: #1dbbf5;
+    --color-bd-purple: #ad93f5;
+    --color-bd-oranger: #e07f3f;
+    --color-bd-oranger-trans: rgba(224, 127, 63, 0.12);
+    --color-bd-purple-trans: rgba(173, 147, 245, 0.12);
+    --color-fg-emphasis: #ffffff;
+    --color-fg-default: #f5f8ff;
+    --color-fg-muted: #bcc0cc;
+    --color-fg-subtle: #83868f;
+    --color-fg-slight: #6b6f7a;
+    --color-bg-default: #111214;
+    --color-bg-default-trans: rgba(17, 18, 20, 0.88);
+    --color-bg-muted: #1a1a1a;
+    --color-bg-subtle: #1f2124;
+    --color-bg-slight: #272829;
+    --color-gd-primary: linear-gradient(90deg, #3d71ff 0%, #93cef5 100%);
+    --color-gd-pink: linear-gradient(90deg, #e1526e 0%, #ffadbe 100%);
+    --color-gd-orange: linear-gradient(270deg, #f5c793 0%, #e6772e 100%);
+    --color-gd-purple: linear-gradient(270deg, #a585ff 0%, #9d5cff 100%);
+    --color-border-emphasis: #969aa3;
+    --color-border-default: #757985;
+    --color-border-subtle: #2f3033;
+    --color-border-slight: #272829;
+    color: var(--color-fg-default);
+    line-height: normal;
+  }
+
+  :is(.page-header, .page-footer) :is(h4, h6, ul, p) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :is(.page-header, .page-footer) ul {
+    list-style: none;
+  }
+
+  .page-footer {
+    border-width: 0;
+  }
+
+  .page-header :is(img, svg),
+  .page-footer :is(img, svg) {
+    vertical-align: middle;
+  }
+
+  .page-header {
+    background-color: var(--color-bg-default);
+  }
+}
+
+body.menu-header-mobile {
+  overflow: hidden;
+}
